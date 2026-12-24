@@ -2,14 +2,16 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Lock, ArrowRight, ArrowUpRight, CheckCircle2, ShieldAlert, Mail, Check, Loader2 } from 'lucide-react';
 import type { ArticleData } from '../lib/markdown';
+import type { CountdownPreviewArticle } from '../lib/countdown-preview';
 import Avatar from './Avatar';
 import AuthorLink from './AuthorLink';
 
 interface DynamicReleaseCountdownProps {
-  article: ArticleData;
+  article: CountdownPreviewArticle | Pick<ArticleData, 'slug' | 'title' | 'publishAt' | 'format' | 'abstract' | 'readingTime' | 'keyTakeaways' | 'tags' | 'authorDetails' | 'author'>;
   targetDate?: string; // ISO string e.g. "2026-09-26T18:00:00+05:30"
   demoDurationSeconds?: number;
 }
@@ -19,9 +21,11 @@ export default function DynamicReleaseCountdown({
   targetDate,
   demoDurationSeconds = 0,
 }: DynamicReleaseCountdownProps) {
+  const router = useRouter();
   const effectiveTargetDate = targetDate || article.publishAt || '2026-09-26T18:00:00+05:30';
   const targetTime = new Date(effectiveTargetDate).getTime();
   const [mounted, setMounted] = useState(false);
+  const [revealedArticle, setRevealedArticle] = useState<CountdownPreviewArticle | null>(null);
   
   // Calculate initial time left synchronously so SSR renders the countdown mode directly
   const [isLive, setIsLive] = useState(() => {
@@ -37,7 +41,17 @@ export default function DynamicReleaseCountdown({
       totalSeconds: Math.floor(distance / 1000),
     };
   });
-  const href = `/publications/research/${article.slug}`;
+  const activeArticle: CountdownPreviewArticle = revealedArticle ?? (article as CountdownPreviewArticle);
+  const isSealed = Boolean(activeArticle.sealed && !revealedArticle);
+  const typeFolder =
+    activeArticle.type === 'judgment'
+      ? 'judgments'
+      : activeArticle.type === 'policy'
+        ? 'policies'
+        : activeArticle.type === 'opinion'
+          ? 'opinions'
+          : 'research';
+  const href = activeArticle.slug ? `/publications/${typeFolder}/${activeArticle.slug}` : '/publications';
 
   // Early access newsletter registration states
   const [showRegisterForm, setShowRegisterForm] = useState(false);
@@ -97,6 +111,42 @@ export default function DynamicReleaseCountdown({
     : 'September 2026';
 
   useEffect(() => {
+    if (!isLive || !isSealed) return;
+    let cancelled = false;
+    let retries = 0;
+
+    const unlockFromServer = async () => {
+      try {
+        const res = await fetch('/api/articles/scheduled', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const released = Array.isArray(data.released) ? data.released : [];
+        const match = released.find(
+          (item: CountdownPreviewArticle) =>
+            item.publishAt &&
+            Math.abs(new Date(item.publishAt).getTime() - targetTime) < 60_000,
+        );
+        if (match && !cancelled) {
+          setRevealedArticle({ ...match, sealed: false });
+          router.refresh();
+          return;
+        }
+      } catch {
+        // Retry briefly if client clock slightly leads server clock
+      }
+      if (!cancelled && retries < 15) {
+        retries += 1;
+        setTimeout(unlockFromServer, 2000);
+      }
+    };
+
+    void unlockFromServer();
+    return () => {
+      cancelled = true;
+    };
+  }, [isLive, isSealed, targetTime, router]);
+
+  useEffect(() => {
     setMounted(true);
     let target: number;
 
@@ -146,7 +196,7 @@ export default function DynamicReleaseCountdown({
               : `Upcoming Release · ${formattedTargetDate}, ${formattedTargetTime}`}
           </p>
           <h2 className="font-serif text-2xl font-bold text-on-background dark:text-on-background sm:text-3xl lg:text-4xl">
-            {isMonthlyReview ? 'Monthly Legal Review' : 'Forthcoming Research Dispatch'}
+            {isMonthlyReview ? 'Monthly Legal Review' : isSealed ? 'Forthcoming Feature Dispatch' : 'Forthcoming Research Dispatch'}
           </h2>
         </div>
 
@@ -189,10 +239,10 @@ export default function DynamicReleaseCountdown({
               {/* Title & Subtitle */}
               <div className="space-y-3 max-w-2xl">
                 <h3 className="font-serif text-3xl font-bold leading-tight text-on-background sm:text-4xl lg:text-5xl">
-                  {article.title}
+                  {activeArticle.title}
                 </h3>
                 <p className="font-body-md text-sm leading-relaxed text-on-surface-variant dark:text-on-background/75 sm:text-base">
-                  {article.abstract ||
+                  {activeArticle.abstract ||
                     'Primary-source analysis, constitutional dispatches, and comparative jurisprudence under active editorial embargo. Contents will unlock automatically at the scheduled launch time.'}
                 </p>
               </div>
@@ -341,25 +391,25 @@ export default function DynamicReleaseCountdown({
                     </span>
                     <span className="flex items-center gap-1 font-technical-ui text-[11px] text-on-surface-variant dark:text-on-background/50 ml-auto sm:ml-0">
                       <Clock className="h-3.5 w-3.5 text-oxblood dark:text-primary" />
-                      {article.readingTime}
+                      {activeArticle.readingTime || 'Feature'}
                     </span>
                   </div>
 
                   <h3 className="font-serif text-2xl font-bold leading-snug text-on-background transition-colors hover:text-oxblood dark:text-on-background dark:hover:text-primary sm:text-3xl lg:text-4xl">
                     <Link href={href}>
-                      {article.title}
+                      {isSealed ? 'Unveiling Dispatch...' : activeArticle.title}
                     </Link>
                   </h3>
 
                   <p className="font-body-md text-sm leading-relaxed text-on-surface-variant dark:text-on-background/75 sm:text-base">
-                    {article.abstract}
+                    {activeArticle.abstract}
                   </p>
 
                   {/* Highlights */}
                   {isMonthlyReview ? (
                     <div className="grid gap-2.5 sm:grid-cols-2 pt-2 text-xs font-serif text-on-surface-variant dark:text-on-background/70 border-t border-outline-variant/30 pt-3 dark:border-primary/15">
-                      {article.keyTakeaways && article.keyTakeaways.length > 0 ? (
-                        article.keyTakeaways.slice(0, 4).map((takeaway, idx) => {
+                      {activeArticle.keyTakeaways && activeArticle.keyTakeaways.length > 0 ? (
+                        activeArticle.keyTakeaways.slice(0, 4).map((takeaway, idx) => {
                           const colonIdx = takeaway.indexOf(':');
                           const hasColon = colonIdx !== -1;
                           const label = hasColon ? takeaway.slice(0, colonIdx) : '';
@@ -398,7 +448,7 @@ export default function DynamicReleaseCountdown({
                     </div>
                   ) : (
                     <div className="flex flex-wrap gap-2 pt-3 border-t border-outline-variant/30 dark:border-primary/15">
-                      {article.tags?.slice(0, 5).map((t) => (
+                      {activeArticle.tags?.slice(0, 5).map((t) => (
                         <span key={t} className="rounded-xs border border-outline-variant/40 bg-surface-container-low px-2 py-0.5 font-technical-ui text-[10px] uppercase tracking-wider text-on-surface-variant dark:border-primary/20 dark:bg-surface-container-low dark:text-on-background/70">
                           {t}
                         </span>
@@ -410,17 +460,17 @@ export default function DynamicReleaseCountdown({
                 <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-between h-full space-y-6 lg:border-l lg:border-outline-variant/30 lg:pl-8 dark:lg:border-primary/15">
                   <div className="flex items-center gap-3">
                     <Avatar
-                      src={article.authorDetails?.avatar}
-                      alt={article.authorDetails?.name || 'Bhoomija Khanna'}
-                      authorSlug={article.author}
+                      src={activeArticle.authorDetails?.avatar}
+                      alt={activeArticle.authorDetails?.name || 'Bhoomija Khanna'}
+                      authorSlug={activeArticle.author}
                       className="h-11 w-11 rounded-full border border-outline-variant object-cover grayscale dark:border-primary/25"
                     />
                     <div>
                       <AuthorLink
-                        slug={article.author}
+                        slug={activeArticle.author}
                         className="font-technical-ui text-xs font-bold uppercase tracking-[0.14em] text-on-background hover:text-oxblood dark:text-on-background dark:hover:text-primary transition-colors block"
                       >
-                        {article.authorDetails?.name || 'Bhoomija Khanna'}
+                        {activeArticle.authorDetails?.name || 'Bhoomija Khanna'}
                       </AuthorLink>
                       <p className="font-technical-ui text-[10px] uppercase tracking-[0.18em] text-on-surface-variant dark:text-on-background/50">
                         Research Director
@@ -433,7 +483,7 @@ export default function DynamicReleaseCountdown({
                       href={href}
                       className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-oxblood bg-oxblood px-6 py-3.5 font-technical-ui text-xs font-bold uppercase tracking-[0.2em] text-white transition hover:bg-on-background dark:border-primary dark:bg-primary dark:text-background dark:hover:bg-tertiary-fixed shadow-xs"
                     >
-                      Read Full Issue {issueNumber}
+                      {isMonthlyReview ? `Read Full Issue ${issueNumber}` : 'Read Feature'}
                       <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   </div>

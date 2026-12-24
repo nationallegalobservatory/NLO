@@ -1,6 +1,7 @@
 import { generateSW } from 'workbox-build';
 import fs from 'node:fs';
 import path from 'node:path';
+import matter from 'gray-matter';
 
 function collectContentRoutes() {
   const root = path.resolve('content');
@@ -39,6 +40,16 @@ function collectContentRoutes() {
 
     for (const file of fs.readdirSync(dir)) {
       if (file.endsWith('.md')) {
+        try {
+          const parsed = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
+          const data = parsed.data || {};
+          if (data.draft || data.private) continue;
+          if (data.publishAt && new Date(String(data.publishAt)).getTime() > Date.now()) {
+            continue;
+          }
+        } catch {
+          continue;
+        }
         const slug = file.replace(/\.md$/, '');
         routes.add(`/publications/${routeFolder}/${slug}`);
         if (folder === 'research') {

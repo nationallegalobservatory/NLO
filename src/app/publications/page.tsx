@@ -7,6 +7,8 @@ import FilterBar from '../../components/FilterBar';
 import OfflinePublicationsArchive from '@/components/OfflinePublicationsArchive';
 import PublicationsLiveFeed from './PublicationsLiveFeed';
 
+export const dynamic = 'force-dynamic';
+
 interface SearchParams {
   q?: string;
   category?: string;

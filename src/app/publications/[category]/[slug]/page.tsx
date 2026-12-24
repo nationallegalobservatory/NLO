@@ -1,3 +1,4 @@
+import { countdownPreview } from '@/lib/countdown-preview';
 import React, { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -16,6 +17,7 @@ import PrintPDFButton from '../../../../components/PrintPDFButton';
 import OfflineArticleReader from '@/components/OfflineArticleReader';
 import { headers } from 'next/headers';
 import crypto from 'crypto';
+import { readSession } from '@/lib/cms/session';
 
 interface RouteParams {
   category: string;
@@ -41,15 +43,19 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   if (!folder) return {};
 
   const article = await getArticleBySlug(folder, resolvedParams.slug);
-  if (!article) return {};
+  if (!article || article.private || article.draft) return {};
 
   const isEmbargoed = article.publishAt ? new Date(article.publishAt).getTime() > Date.now() : false;
   if (isEmbargoed) {
-    const embargoDateStr = article.publishAt 
+    const embargoDateStr = article.publishAt
       ? new Date(article.publishAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) + ' IST'
       : 'scheduled release';
+    const safeTitle =
+      article.format === 'monthly-report'
+        ? `${article.title} (Under Embargo) · National Legal Observatory`
+        : 'Publication Under Embargo · National Legal Observatory';
     return {
-      title: `${article.title} (Under Embargo) · National Legal Observatory`,
+      title: safeTitle,
       description: `This publication is currently under editorial embargo and will be released on ${embargoDateStr}.`,
       robots: {
         index: false,
@@ -119,7 +125,9 @@ export default async function ArticlePage(props: PageProps) {
     return notFound();
   }
 
-  const isPreviewRequested = resolvedSearchParams.preview === '1' || resolvedSearchParams.preview === 'true';
+  const wantsPreview = ['1', 'true'].includes(resolvedSearchParams.preview ?? '');
+  const session = wantsPreview ? await readSession() : null;
+  const isPreviewRequested = session?.role === 'owner' || session?.role === 'editor';
 
   if (article.draft && !isPreviewRequested) {
     return notFound();
@@ -139,20 +147,11 @@ export default async function ArticlePage(props: PageProps) {
   const secFetchSite = reqHeaders.get('sec-fetch-site'); // 'cross-site' or 'none' when clicked from email client
   const referer = reqHeaders.get('referer') || '';
 
-  // Secret signature keys (supports configured CMS secret and static subscriber salt)
-  const saltSecrets = [
-    '0ef3abb4d3f3ffa3687c3775213c836d1fe476986cb469c5bf4ab7bad9766694',
-    process.env.CMS_SESSION_SECRET,
-    'nlo-subscriber-early-secret-2026',
-  ].filter(Boolean) as string[];
-
-  const validTokens = saltSecrets.map((secret) =>
-    crypto
-      .createHmac('sha256', secret)
-      .update(`early-access-${article.slug}`)
-      .digest('hex')
-      .slice(0, 16)
-  );
+  const signingSecret = process.env.CMS_SESSION_SECRET;
+  const validTokens = signingSecret ? [
+    crypto.createHmac('sha256', signingSecret)
+      .update(`early-access-${article.slug}`).digest('hex').slice(0, 16),
+  ] : [];
 
   const providedToken = resolvedSearchParams.token;
   const isEarlyRequested = resolvedSearchParams.early === '1' || Boolean(providedToken);
@@ -216,7 +215,7 @@ export default async function ArticlePage(props: PageProps) {
   if (isEmbargoed) {
     return (
       <div className="mx-auto max-w-4xl py-12">
-        <DynamicReleaseCountdown article={article} targetDate={article.publishAt} />
+        <DynamicReleaseCountdown article={countdownPreview(article)} targetDate={article.publishAt} />
       </div>
     );
   }
@@ -607,7 +606,7 @@ export default async function ArticlePage(props: PageProps) {
             </h4>
             <div className="flex space-x-2">
               <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(`https://nationallegalobservatory.org/publications/${resolvedParams.category}/${article.slug}`)}`}
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}&url=${encodeURIComponent(articleCanonicalUrl)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-1.5 flex justify-center items-center rounded-md bg-[#1DA1F2]/10 text-[#1DA1F2] hover:bg-[#1DA1F2]/20 transition-colors"
@@ -618,7 +617,7 @@ export default async function ArticlePage(props: PageProps) {
                 </svg>
               </a>
               <a
-                href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(`https://nationallegalobservatory.org/publications/${resolvedParams.category}/${article.slug}`)}&title=${encodeURIComponent(article.title)}`}
+                href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(articleCanonicalUrl)}&title=${encodeURIComponent(article.title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 py-1.5 flex justify-center items-center rounded-md bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2]/20 transition-colors"
@@ -629,13 +628,13 @@ export default async function ArticlePage(props: PageProps) {
                 </svg>
               </a>
               <a
-                href={`mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`Check out this publication from the National Legal Observatory: https://nationallegalobservatory.org/publications/${resolvedParams.category}/${article.slug}`)}`}
+                href={`mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`Check out this publication from the National Legal Observatory: ${articleCanonicalUrl}`)}`}
                 className="flex-1 py-1.5 flex justify-center items-center rounded-md bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
                 title="Share via Email"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
               </a>
-              <CopyLinkButton url={`https://nationallegalobservatory.org/publications/${resolvedParams.category}/${article.slug}`} />
+              <CopyLinkButton url={articleCanonicalUrl} />
             </div>
           </div>
 

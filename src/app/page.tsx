@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { countdownPreview } from '@/lib/countdown-preview';
 import { ArrowRight, ArrowUpRight, BookOpen, Clock, Laptop, Landmark, Mail, Scale, Users, Calendar } from 'lucide-react';
 import { getArticles } from '../lib/content';
 import type { ArticleData } from '../lib/markdown';
@@ -8,6 +9,8 @@ import AuthorLink from '../components/AuthorLink';
 import DynamicReleaseCountdown from '../components/DynamicReleaseCountdown';
 import { CountdownWrapper } from './CountdownWrapper';
 import type { Metadata } from 'next';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'National Legal Observatory | Independent Legal Research & Observation',
@@ -386,17 +389,17 @@ export default async function Homepage() {
   const countdownArticle = isMonthlyReviewEmbargoed ? activeMonthlyReview : (upcomingEmbargoArticle ?? activeMonthlyReview);
   const deepfakesArticle = articleBySlug.get('nlo-deepfakes-it-rules-2026') ?? null;
   const weaponizationArticle = articleBySlug.get('the-weaponization-of-human-rights') ?? null;
+  const publicArticles = await getArticles();
   const featuredArticle =
-    deepfakesArticle ?? weaponizationArticle ?? allArticles[0] ?? null;
+    deepfakesArticle ?? weaponizationArticle ?? publicArticles[0] ?? null;
   const tukaramArticle = articleBySlug.get('tukaram-v-maharashtra-nlo-judgment-review') ?? null;
   const julyReviewArticle = articleBySlug.get('monthly-legal-review-july-2026') ?? null;
   const juneReviewArticle = articleBySlug.get('monthly-legal-review-june-2026') ?? null;
   const manufacturingConsentArticle = articleBySlug.get('manufacturing-consent') ?? null;
   const foundingEditorialArticle = articleBySlug.get('founding-editorial') ?? null;
   const researchDeskArticle =
-    tukaramArticle ?? manufacturingConsentArticle ?? allArticles.find((article) => article.type === 'research') ?? featuredArticle;
+    tukaramArticle ?? manufacturingConsentArticle ?? publicArticles.find((article) => article.type === 'research') ?? featuredArticle;
 
-  const publicArticles = await getArticles();
   const recentArticles = publicArticles
     .filter(
       (a) =>
@@ -414,7 +417,7 @@ export default async function Homepage() {
 
       {countdownArticle && (
         <DynamicReleaseCountdown
-          article={countdownArticle}
+          article={countdownPreview(countdownArticle)}
           targetDate={countdownArticle.publishAt || "2026-09-30T18:00:00+05:30"}
         />
       )}

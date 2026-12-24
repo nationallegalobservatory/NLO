@@ -6,6 +6,20 @@ import Avatar from '../../components/Avatar';
 import './bhoomija.css';
 import BorderGlow from '@/components/reactbits/BorderGlow';
 
+export interface PortfolioPublication {
+  type: string;
+  slug?: string;
+  title: string;
+  desc: string;
+  href: string;
+  image: string;
+  tag: string;
+  readOnline: boolean;
+  comingSoon: boolean;
+  publishAt?: string;
+  isEmbargoedPreview?: boolean;
+}
+
 // ─── Data ──────────────────────────────────────────────────────────────────────
 
 const CERTS = [
@@ -59,121 +73,6 @@ const EXPERIENCE = [
     period: '2024',
     desc: 'Represented India at an international debate competition held in the United Kingdom — argumentation, research, and cross-examination under competitive pressure.',
     active: false,
-  },
-];
-
-const PUBLICATIONS = [
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 6 | November 2026',
-    desc: 'Covering the Supreme Court landmark Article 22(2) ruling in Sujit Das v. Union of India (2026 INSC 1195), nationwide Bonded Labour SOP, Two-Child Norm reference, and 28-year Seven-Judge reference closure.',
-    href: '/publications/research/monthly-legal-review-november-2026',
-    image: '/images/monthly_review_november_2026.jpg',
-    tag: 'NLO Monthly Review · November 2026',
-    readOnline: true,
-    comingSoon: false,
-    publishAt: '2026-11-27T18:30:00+05:30',
-  },
-  {
-    type: 'Research Article',
-    title: 'Gender, Propaganda and Patriarchal Power in Indian Democratic Politics',
-    desc: 'A socio-legal analysis of gendered rhetoric, political exclusion, and patriarchal propaganda in Indian democratic institutions — interrogating the "Protectionist Trap" and digital state proxies.',
-    href: '/publications/research/propaganda-patriarchy-democracy',
-    image: '/images/propaganda.jpg',
-    tag: 'NLO Research Desk · November 2026',
-    readOnline: true,
-    comingSoon: false,
-    publishAt: '2026-11-27T18:00:00+05:30',
-  },
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 5 | October 2026',
-    desc: 'Covering the Supreme Court landmark ruling in Just Rights for Children Alliance v. S. Harish (2026 INSC 1149), children\'s fundamental right to the internet under Article 21, Delhi-NCR safety war rooms, and Permanent Constitution Bench calls.',
-    href: '/publications/research/monthly-legal-review-october-2026',
-    image: '/images/monthly_review_october_2026.jpg',
-    tag: 'NLO Monthly Review · October 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Research Article',
-    title: 'The Law of the Dead: Rights, Ownership, and Liability Beyond the Grave',
-    desc: 'A comparative and constitutional inquiry into posthumous legal personality, corporeal quasi-property, Article 21 rights of the deceased, and antemortem harm theories.',
-    href: '/publications/research/the-law-of-the-dead',
-    image: '/images/the_law_of_the_dead_cover.jpg',
-    tag: 'NLO Research Desk · September 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 4 | September 2026',
-    desc: 'Covering the Supreme Court landmark proportionality ruling in Balaji Formalin (2026 INSC 1009), POCSO presumption, and seven-judge mineral cess bench.',
-    href: '/publications/research/monthly-legal-review-september-2026',
-    image: '/images/monthly_review_september_2026.jpg',
-    tag: 'NLO Monthly Review · September 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 3 | August 2026',
-    desc: 'Covering the Supreme Court Jojari river basin governance order (2026 INSC 812), Section 196 CrPC defamation ruling, Bar Council gender representation, and Monsoon Session 2026 recap.',
-    href: '/publications/research/monthly-legal-review-august-2026',
-    image: '/images/monthly_review_august_2026.jpg',
-    tag: 'NLO Monthly Review · August 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 2 | July 2026',
-    desc: 'Covering the Supreme Court ruling on AI-hallucinated citations (Pooja Ramesh Singh), Compassionate Release for Elderly Prisoners, Court Live-Stream Ban, and Monsoon Session 2026.',
-    href: '/publications/research/monthly-legal-review-july-2026',
-    image: '/images/weaponization/cover.png',
-    tag: 'NLO Monthly Review · July 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Monthly Review',
-    title: 'Monthly Legal Review — Vol. 1 | Issue 1 | June 2026',
-    desc: 'The inaugural Monthly Legal Review covering Supreme Court AI Regulations, Online Gaming Ruling, and Delimitation Battles.',
-    href: '/publications/research/monthly-legal-review-june-2026',
-    image: '/images/monthly_review_june_2026.jpg',
-    tag: 'NLO Monthly Review · June 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Research Article',
-    title: 'Manufacturing Consent: How Political Narratives Are Engineered in India',
-    desc: 'Examines the mechanisms through which political consent is manufactured in India — from historical propaganda techniques to modern algorithmic amplification.',
-    href: '/publications/research/manufacturing-consent',
-    image: '/images/manufacturing.webp',
-    tag: 'NLO Research Desk · June 2026',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Handbook',
-    title: 'Digital Self-Defence Handbook',
-    desc: 'Practical guidance on navigating digital safety, privacy, and self-defence in online spaces, authored and published by Bhoomija Khanna.',
-    href: 'https://media.licdn.com/dms/document/media/v2/D561FAQGL95AefM2ugw/feedshare-document-sanitized-pdf/B56Z6i.cRrJsA8-/0/1780850740601?e=1782990000&v=beta&t=QP1vhu-bMBBqCRfHDG9fcUc1E3Rb5Kqiit0Lve9GTWU',
-    image: '/images/digital-self-defence.webp',
-    tag: 'NLO · 2025',
-    readOnline: true,
-    comingSoon: false,
-  },
-  {
-    type: 'Founding Editorial',
-    title: 'Why India Needs Independent Legal Observation',
-    desc: 'The founding note of the National Legal Observatory — the case for independent, primary-source constitutional analysis outside institutional constraints.',
-    href: '/about',
-    image: '/images/founding_note.jpg',
-    tag: 'NLO · June 2026',
-    readOnline: true,
-    comingSoon: false,
   },
 ];
 
@@ -336,27 +235,17 @@ function CertMarquee() {
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
-export default function BhoomijaCVClient() {
+export default function BhoomijaCVClient({
+  publications,
+  isPreview = false,
+}: {
+  publications: PortfolioPublication[];
+  isPreview?: boolean;
+}) {
   const pageRef = useScrollReveal();
   const [skillsOpen, setSkillsOpen] = useState(false);
   const skillsCoverRef = useRef<HTMLDivElement>(null);
   useSkillsCursor(skillsCoverRef);
-
-  const [isPreview, setIsPreview] = useState(false);
-  const [currentTime, setCurrentTime] = useState<number>(() => Date.now());
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('preview') === 'true' || params.get('preview') === '1') {
-        setIsPreview(true);
-      }
-    }
-    const interval = setInterval(() => {
-      setCurrentTime(Date.now());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     const handleOpenSkills = () => setSkillsOpen(true);
@@ -587,20 +476,17 @@ export default function BhoomijaCVClient() {
           </div>
 
           <div className="bk-pub-grid">
-            {PUBLICATIONS.filter((pub) => {
-              if (isPreview) return true;
-              if (!pub.publishAt) return true;
-              return currentTime >= new Date(pub.publishAt).getTime();
-            }).map((pub, i) => {
-              const isEmbargoed = pub.publishAt ? currentTime < new Date(pub.publishAt).getTime() : false;
+            {publications.map((pub, i) => {
+              const isEmbargoed = Boolean(pub.isEmbargoedPreview);
               const targetHref = isEmbargoed && isPreview ? `${pub.href}?preview=true` : pub.href;
+              const coverImageUrl = isEmbargoed && isPreview ? `${pub.image}?preview=true` : pub.image;
 
               const cardContent = (
                 <>
                   <div
                     className="bk-pub-card-bg"
                     style={{
-                      backgroundImage: `linear-gradient(to bottom, rgba(10, 2, 2, 0.45), rgba(5, 1, 1, 0.85)), url('${pub.image}')`,
+                      backgroundImage: `linear-gradient(to bottom, rgba(10, 2, 2, 0.45), rgba(5, 1, 1, 0.85)), url('${coverImageUrl}')`,
                     }}
                   />
                   <div className="bk-pub-card-overlay">

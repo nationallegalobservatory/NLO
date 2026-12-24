@@ -29,6 +29,7 @@ export interface SearchNloResult {
 
 let cachedChunks: DocumentChunk[] | null = null;
 let lastIndexTime = 0;
+let nextScheduledUnlockAt = Infinity;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 const STOP_WORDS = new Set([
@@ -122,12 +123,24 @@ function chunkArticle(article: Awaited<ReturnType<typeof getArticles>>[number]):
 
 export async function getOrBuildNloIndex(): Promise<DocumentChunk[]> {
   const now = Date.now();
-  if (cachedChunks && now - lastIndexTime < CACHE_TTL_MS) {
+  if (
+    cachedChunks &&
+    now - lastIndexTime < CACHE_TTL_MS &&
+    now < nextScheduledUnlockAt
+  ) {
     return cachedChunks;
   }
 
   try {
-    const [articles, authors] = await Promise.all([getArticles(), getAuthors()]);
+    const [articles, allWithScheduled, authors] = await Promise.all([
+      getArticles(),
+      getArticles(undefined, true),
+      getAuthors(),
+    ]);
+    const upcomingTimes = allWithScheduled
+      .map((a) => (a.publishAt ? new Date(a.publishAt).getTime() : 0))
+      .filter((ts) => ts > now);
+    nextScheduledUnlockAt = upcomingTimes.length > 0 ? Math.min(...upcomingTimes) : Infinity;
     const chunks: DocumentChunk[] = [];
 
     // Articles

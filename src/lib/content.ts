@@ -34,6 +34,7 @@ type DbArticleRow = {
   raw_content?: string;
   reading_time?: string;
   draft?: boolean;
+  publish_at?: string;
   case_summary?: string;
   legal_principles?: string[];
   statutes_referenced?: string[];
@@ -72,6 +73,8 @@ function mapDbArticleToArticleData(dbArt: DbArticleRow, authorDetails?: AuthorDa
     rawContent: dbArt.raw_content || '',
     readingTime: dbArt.reading_time || '5 min read',
     draft: dbArt.draft || false,
+    private: dbArt.private,
+    publishAt: dbArt.publish_at,
     
     caseSummary: dbArt.case_summary,
     legalPrinciples: dbArt.legal_principles,
@@ -312,6 +315,9 @@ export async function getArticleBySlug(
         const mapped = mapDbArticleToArticleData(articleData, authorDetails);
         return {
           ...mapped,
+          draft: localArticle.draft || mapped.draft,
+          private: localArticle.private || mapped.private,
+          publishAt: localArticle.publishAt || mapped.publishAt,
           format: localArticle.format || mapped.format,
           title: localArticle.title || mapped.title,
           content: localArticle.content || mapped.content,
