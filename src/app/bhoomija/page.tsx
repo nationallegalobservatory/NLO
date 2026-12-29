@@ -39,6 +39,18 @@ export const metadata: Metadata = {
 // Maintained server-side so embargoed publications and titles never leak into client JS bundles before launch.
 const PORTFOLIO_PUBLICATIONS: PortfolioPublication[] = [
   {
+    type: 'Monthly Review',
+    slug: 'monthly-legal-review-december-2026',
+    title: 'Monthly Legal Review — Vol. 1 | Issue 7 | December 2026',
+    desc: 'Examines legislative validation and judicial hierarchy in Bajaj Hindusthan, DGP appointments, bail order compliance, delimitation and policy developments.',
+    href: '/publications/research/monthly-legal-review-december-2026',
+    image: '/images/monthly_review_december_2026.jpg',
+    tag: 'NLO Monthly Review · December 2026',
+    readOnline: true,
+    comingSoon: false,
+    publishAt: '2026-12-27T18:30:00+05:30',
+  },
+  {
     type: 'Research Feature',
     slug: 'you-never-gave-your-dna',
     title: 'You Never Gave Your DNA. So Why Does Someone Else Have It?',
