@@ -1279,7 +1279,9 @@
 }
 
 .bk-pub-inner {
-  padding: 64px 40px;
+  padding: 56px 40px;
+  max-width: 1600px;
+  margin-inline: auto;
 }
 
 .bk-pub-top {
@@ -1288,7 +1290,7 @@
   justify-content: space-between;
   gap: 32px;
   flex-wrap: wrap;
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .bk-pub-sub {
@@ -1303,14 +1305,15 @@
 /* Card grid — masonry-like with featured first */
 .bk-pub-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
 }
 
 /* Each card is a parallax image with text overlay */
 .bk-pub-card {
   position: relative;
-  height: 420px;
+  min-height: 365px;
+  height: 100%;
   overflow: hidden;
   cursor: pointer;
   background: #2a0a0a;
@@ -1336,12 +1339,12 @@
 
 /* Text overlay — sits above the bg */
 .bk-pub-card-overlay {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 28px 24px;
+  padding: 22px 20px;
   /* Gradient from transparent at top to dark at bottom */
   background: linear-gradient(
     to top,
@@ -1368,7 +1371,7 @@
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgba(239, 200, 160, 0.95);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   transition: color 0.3s;
 }
 
@@ -1382,7 +1385,7 @@
   font-size: clamp(15px, 1.6vw, 19px);
   color: rgba(239, 235, 232, 0.8);
   line-height: 1.35;
-  margin: 0 0 12px;
+  margin: 0 0 9px;
   transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1397,9 +1400,7 @@
   font-size: 13px;
   line-height: 1.6;
   color: rgba(239, 235, 232, 0.9);
-  margin: 0 0 16px;
-  max-height: 120px;
-  overflow: hidden;
+  margin: 0 0 12px;
   opacity: 1;
   transition: color 0.3s;
 }
@@ -1413,7 +1414,7 @@
   font-size: 11px;
   color: rgba(239, 200, 160, 0.75);
   font-style: italic;
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   opacity: 1;
   transform: translateY(0);
 }
@@ -1509,9 +1510,9 @@
 
   .bk-pub-inner          { padding: 40px 24px; }
   .bk-pub-grid           { grid-template-columns: 1fr; gap: 2px; }
-  .bk-pub-card           { height: 320px; }
+  .bk-pub-card           { min-height: 280px; }
   /* Always show text on mobile — no hover */
-  .bk-pub-card-desc      { max-height: 120px; opacity: 1; }
+  .bk-pub-card-desc      { opacity: 1; }
   .bk-pub-card-tag       { opacity: 1; transform: translateY(0); }
   .bk-pub-card-links     { opacity: 1; transform: translateY(0); }
 }

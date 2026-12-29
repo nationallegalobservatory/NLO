@@ -100,7 +100,7 @@ export default function AuthorsPage() {
 
             <div className="flex flex-col items-center gap-4 pt-2 text-center sm:flex-row sm:items-start sm:text-left">
               <Avatar
-                src="/utkarsh-avatar.svg"
+                src="/images/utkarsh-portfolio-avatar.jpg"
                 alt="Utkarsh Mani Tripathi"
                 authorSlug="utkarsh-mani-tripathi"
                 href="https://utkarshmanitripathi.vercel.app"

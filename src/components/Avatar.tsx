@@ -46,7 +46,7 @@ export default function Avatar({
   const defaultAvatar = isBhoomija
     ? '/images/bhoomija-avatar.png'
     : isUtkarsh
-    ? '/utkarsh-avatar.svg'
+    ? '/images/utkarsh-portfolio-avatar.jpg'
     : SILHOUETTE;
 
   const [imgSrc, setImgSrc] = useState<string>(src || defaultAvatar);
