@@ -14,6 +14,7 @@ import type { Metadata } from 'next';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  verification: { google: "iJGojT3rIuVnPX_x7lcwEkOXoyl7BFEiJ1-S2rVVnY4" },
   title: 'National Legal Observatory | Independent Legal Research & Observation',
   description:
     'Independent legal research platform tracking constitutional developments, Supreme Court judgments, public policy shifts, and technology regulation in India.',
