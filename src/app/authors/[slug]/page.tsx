@@ -19,7 +19,7 @@ export async function generateMetadata(props: PageProps) {
   const canonicalUrl = `https://thenlo.vercel.app/authors/${author.slug}`;
 
   return {
-    title: `${author.name} · Contributor Profile · National Legal Observatory`,
+    title: `${author.name} · Contributor Profile`,
     description: author.bio,
     alternates: {
       canonical: canonicalUrl,

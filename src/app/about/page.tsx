@@ -1,21 +1,14 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import { FileText, Users, Scale, Shield } from 'lucide-react';
 import Link from 'next/link';
 import Avatar from '../../components/Avatar';
 
-export const metadata = {
-  title: 'About the Observatory · National Legal Observatory',
-  description: 'Independent legal research platform tracking constitutional developments, public policy shifts, and judicial precedents in India without paywalls.',
-  alternates: {
-    canonical: 'https://thenlo.vercel.app/about',
-  },
-  openGraph: {
-    title: 'About the Observatory · National Legal Observatory',
-    description: 'Independent legal research platform tracking constitutional developments, public policy shifts, and judicial precedents in India without paywalls.',
-    url: 'https://thenlo.vercel.app/about',
-    type: 'website',
-  },
-};
+export const metadata = publicPageMetadata(
+  'About the Observatory',
+  'Independent legal research platform tracking constitutional developments, public policy shifts, and judicial precedents in India without paywalls.',
+  '/about',
+);
 
 export default function AboutPage() {
   return (

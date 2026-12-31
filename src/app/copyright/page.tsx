@@ -1,18 +1,13 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import Link from 'next/link';
 import { ShieldCheck, Scale, BookOpen, Mail, ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Copyright & Permissions | National Legal Observatory',
-  description:
-    'Copyright notice, academic fair use policy, primary legal materials declaration, and reproduction permissions for the National Legal Observatory.',
-  openGraph: {
-    title: 'Copyright & Permissions | National Legal Observatory',
-    description:
-      'Copyright notice, academic fair use policy, and reproduction permissions for the National Legal Observatory.',
-  },
-};
+export const metadata = publicPageMetadata(
+  'Copyright & Permissions',
+  'Copyright notice, academic fair use policy, primary legal materials declaration, and reproduction permissions for the National Legal Observatory.',
+  '/copyright',
+);
 
 export default function CopyrightPermissionsPage() {
   return (

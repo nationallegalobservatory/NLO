@@ -1,3 +1,4 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import { getArticles, getCategories, getPageViewCount } from '../../lib/content';
 import ArticleCard from '../../components/ArticleCard';
@@ -25,21 +26,11 @@ interface PageProps {
   searchParams: Promise<SearchParams>;
 }
 
-export const metadata = {
-  title: 'Publications Archive · National Legal Observatory',
-  description:
-    'Complete repository of independent legal research papers, Monthly Legal Reviews, landmark Supreme Court case reviews, and constitutional commentaries.',
-  alternates: {
-    canonical: 'https://thenlo.vercel.app/publications',
-  },
-  openGraph: {
-    title: 'Publications Archive · National Legal Observatory',
-    description:
-      'Complete repository of independent legal research papers, Monthly Legal Reviews, landmark Supreme Court case reviews, and constitutional commentaries.',
-    url: 'https://thenlo.vercel.app/publications',
-    type: 'website',
-  },
-};
+export const metadata = publicPageMetadata(
+  'Publications Archive',
+  'Complete repository of independent legal research papers, Monthly Legal Reviews, landmark Supreme Court case reviews, and constitutional commentaries.',
+  '/publications',
+);
 
 export default async function PublicationsPage(props: PageProps) {
   const params = await props.searchParams;

@@ -1,3 +1,4 @@
+import { siteShareImage } from '@/lib/public-seo';
 import React from 'react';
 import Link from 'next/link';
 import { countdownPreview } from '@/lib/countdown-preview';
@@ -25,6 +26,13 @@ export const metadata: Metadata = {
       'Independent legal research platform tracking constitutional developments, Supreme Court judgments, public policy shifts, and technology regulation in India.',
     url: 'https://thenlo.vercel.app',
     type: 'website',
+    images: [siteShareImage],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'National Legal Observatory | Independent Legal Research & Observation',
+    description: 'Independent legal research platform tracking constitutional developments, Supreme Court judgments, public policy shifts, and technology regulation in India.',
+    images: [siteShareImage],
   },
 };
 
@@ -425,9 +433,9 @@ export default async function Homepage() {
 
       <section className="space-y-6">
         <div className="flex items-end justify-between gap-4 border-b border-outline-variant/50 pb-3 dark:border-primary/20">
-          <h1 className="font-serif text-2xl font-bold text-on-background dark:text-on-background sm:text-3xl lg:text-4xl">
+          <h2 className="font-serif text-2xl font-bold text-on-background dark:text-on-background sm:text-3xl lg:text-4xl">
             Current Publications
-          </h1>
+          </h2>
           <Link
             href="/publications"
             className="inline-flex items-center gap-2 font-technical-ui text-xs font-bold uppercase tracking-[0.18em] text-oxblood transition hover:text-on-background dark:text-primary dark:hover:text-on-background"

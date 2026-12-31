@@ -1,9 +1,11 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
-export const metadata = {
-  title: 'Privacy Policy | National Legal Observatory',
-  description: 'Privacy policy for the National Legal Observatory website.',
-};
+export const metadata = publicPageMetadata(
+  'Privacy Policy',
+  'Privacy policy for the National Legal Observatory website.',
+  '/privacy',
+);
 
 export default function PrivacyPage() {
   return (

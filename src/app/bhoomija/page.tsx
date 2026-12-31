@@ -6,7 +6,7 @@ import { getArticles } from '@/lib/content';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Bhoomija Khanna | Founder & Research Director · National Legal Observatory',
+  title: 'Bhoomija Khanna | Founder & Research Director',
   description:
     'Academic portfolio, legal research credentials, and verified publications of Bhoomija Khanna — Founder & Research Director of the National Legal Observatory.',
   alternates: {

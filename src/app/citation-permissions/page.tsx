@@ -1,13 +1,13 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import Link from 'next/link';
 import { ShieldAlert, Scale, Mail, ArrowLeft, ArrowRight } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Citation & Permissions | National Legal Observatory',
-  description:
-    'Academic citation standards, reproduction permissions, fair use guidelines, and intellectual property terms for the National Legal Observatory.',
-};
+export const metadata = publicPageMetadata(
+  'Citation & Permissions',
+  'Academic citation standards, reproduction permissions, fair use guidelines, and intellectual property terms for the National Legal Observatory.',
+  '/citation-permissions',
+);
 
 export default function CitationPermissionsPage() {
   return (

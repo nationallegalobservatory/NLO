@@ -83,8 +83,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/icon.png',
-        width: 1200,
-        height: 630,
+        width: 1024,
+        height: 1024,
         alt: 'National Legal Observatory Logo',
       },
     ],

@@ -1,21 +1,14 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Cpu, ExternalLink, Shield } from 'lucide-react';
 import Avatar from '../../components/Avatar';
 
-export const metadata = {
-  title: 'Observatory Contributors · National Legal Observatory',
-  description: 'Meet the legal scholars, constitutional researchers, and technology builders behind the National Legal Observatory.',
-  alternates: {
-    canonical: 'https://thenlo.vercel.app/authors',
-  },
-  openGraph: {
-    title: 'Observatory Contributors · National Legal Observatory',
-    description: 'Meet the legal scholars, constitutional researchers, and technology builders behind the National Legal Observatory.',
-    url: 'https://thenlo.vercel.app/authors',
-    type: 'website',
-  },
-};
+export const metadata = publicPageMetadata(
+  'Observatory Contributors',
+  'Meet the legal scholars, constitutional researchers, and technology builders behind the National Legal Observatory.',
+  '/authors',
+);
 
 export default function AuthorsPage() {
   return (

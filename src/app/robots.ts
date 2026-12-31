@@ -11,7 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/cms/',
           '/api/',
-          '/_next/',
           '/offline',
           '/bhoomija/research/', // Private embargoed review documents
         ],

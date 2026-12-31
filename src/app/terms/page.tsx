@@ -1,12 +1,13 @@
+import { publicPageMetadata } from '@/lib/public-seo';
 import React from 'react';
 import Link from 'next/link';
 import { FileText, ArrowLeft, Shield } from 'lucide-react';
-import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Terms of Service | National Legal Observatory',
-  description: 'Terms of service and intellectual property provisions for the National Legal Observatory.',
-};
+export const metadata = publicPageMetadata(
+  'Terms of Service',
+  'Terms of service and intellectual property provisions for the National Legal Observatory.',
+  '/terms',
+);
 
 export default function TermsPage() {
   return (
