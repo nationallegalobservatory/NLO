@@ -1,4 +1,5 @@
 import { countdownPreview } from '@/lib/countdown-preview';
+import { articleDescription } from '@/lib/article-description';
 import React, { Suspense } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -64,7 +65,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     };
   }
 
-  const descriptionText = article.abstract || article.caseSummary || article.policyOverview || '';
+  const descriptionText = articleDescription(article);
   const canonicalUrl = `https://thenlo.vercel.app/publications/${folder}/${article.slug}`;
   const ogImageUrl = article.coverImage || '/icon.png';
   const authorName = article.authorDetails?.name || 'Bhoomija Khanna';
